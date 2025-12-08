@@ -9,6 +9,22 @@ if torch.cuda.is_available():
 else:
     device = torch.device('cpu')
 
+import argparse
+parser = argparse.ArgumentParser()
+parser.add_argument("pdb_file", type=str, help="Path to the PDB file")
+parser.add_argument("cutoff", type=float, help="Cutoff distance in nm")
+parser.add_argument("cg_degree", type=int, default=1, help="Coarse-graining degree")
+parser.add_argument("--input_dir", type=str, default="./traj_dt1ns", help="Input directory containing trajectory files")
+parser.add_argument("--output_dir", type=str, default="./graph", help="Output directory for processed data")
+args = parser.parse_args()
+
+pdb_file = args.pdb_file
+cutoff = args.cutoff  # nm
+cg_degree = args.cg_degree
+input_dir = args.input_dir
+output_dir = args.output_dir
+os.makedirs(output_dir, exist_ok=True)
+
 def average_position(positions, box):
     box_inv = np.linalg.inv(box)
     frac = positions @ box_inv.T  # shape (N, 3)
@@ -92,11 +108,12 @@ def find_neighbors(pos, box, cutoff, max_num_neighbors=20, loop=True, direction=
     return edge_index, edge_weight, displacement
 
 # node embedding distinguishing chains 
+print("Reading and processing PDB file...")
 z_str = []
 ele_str = []
 red_str = []
 chain_str = []
-with open('./fixed.pdb') as f:
+with open(pdb_file) as f:
     for line in f:
         if line.startswith("ATOM") or line.startswith("HETATM"):
             atom_name = line[12:17].strip()
@@ -144,6 +161,9 @@ for chain in dic_chain.keys():
         'chain selection mask': chain_mask
     })
 
+with open(os.path.join(output_dir, 'all_chain_nodes.pickle'),'wb') as f:
+    pickle.dump(all_chain,f)
+
 node_embed = []
 node_mask = np.zeros(len(z_num), dtype=bool)
 for chain in all_chain:
@@ -157,12 +177,11 @@ node_mask = np.array(node_mask)
 node_chain = chain_num[node_mask]
 
 # construct molecular graph
-cutoff = 1.2
-cg_degree = 3
-files = list(glob.glob(os.path.join('./traj_dt1ns', "*.xtc")))
+print("Generating molecular graphs...")
+files = list(glob.glob(os.path.join(input_dir, "*.xtc")))+list(glob.glob(os.path.join(input_dir, "*.dcd")))
 
 for i,file in tqdm(enumerate(files)):
-    traj = md.load(file,top='./fixed.pdb')
+    traj = md.load(file,top=pdb_file)
     traj_data = []
     pos = traj.xyz
     for xyz in pos:
@@ -176,5 +195,5 @@ for i,file in tqdm(enumerate(files)):
                               edge_weight = edge_weight,
                               edge_vec = edge_vec
                               ))
-    with open('./CG3_cut12/traj_%i.pickle'%i,'wb') as f:
+    with open(os.path.join(output_dir, 'traj_%i.pickle'%i),'wb') as f:
         pickle.dump(traj_data,f)
