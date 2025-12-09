@@ -1544,6 +1544,7 @@ class NodeInit(MessagePassing):
             self.cutoff = nn.Identity()
 
         self.cg_degree = cg_degree
+        self.coarse_grain = False
         if self.cg_degree > 1:
             self.coarse_grain = True
             self.cg_linear = torch.nn.Linear(self.cg_degree*last_channel,last_channel)

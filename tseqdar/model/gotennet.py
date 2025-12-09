@@ -8,18 +8,14 @@ import torch.nn.functional as F
 from torch_geometric.nn import MessagePassing
 from torch_geometric.typing import OptTensor
 from torch_geometric.utils import scatter, softmax
-from torch_geometric.nn.pool import global_mean_pool, global_max_pool
+from torch_geometric.nn.pool import global_mean_pool
 
 from tseqdar.utils.components import Dense, str2basis, get_weight_init_by_string, str2act, MLP, CosineCutoff, \
     TensorLayerNorm
 from tseqdar.utils.components import parse_update_info, TensorInit, NodeInit, EdgeInit
 from tseqdar.utils.components import shifted_softplus
 from tseqdar.utils.outputs import GatedEquivariantBlock
-from tseqdar.utils.utils import (
-    RankedLogger,
-)
 
-log = RankedLogger(__name__, rank_zero_only=True)
 
 # num_nodes and hidden_dims are placeholder values, will be overwritten by actual data
 num_nodes = hidden_dims = 1
@@ -399,7 +395,6 @@ class EQFF(nn.Module):
 
         return s, v
 
-from torch_geometric.nn.pool import global_mean_pool
 class GotenNet(nn.Module):
     def __init__(
             self,
@@ -437,7 +432,6 @@ class GotenNet(nn.Module):
 
         self.scale_edge = scale_edge
         if type(weight_init) == str:
-            log.info(f'Using {weight_init} weight initialization')
             weight_init = get_weight_init_by_string(weight_init)
 
         if type(bias_init) == str:
@@ -451,6 +445,7 @@ class GotenNet(nn.Module):
         self.cutoff = cutoff
         self.rbf_cutoff = rbf_cutoff
         self.cg_degree = cg_degree
+        self.coarse_grain = False
         if self.cg_degree > 1:
             self.coarse_grain = True
             self.cg_linear = nn.Linear(self.cg_degree*n_atom_basis,n_atom_basis)
@@ -522,6 +517,10 @@ class GotenNet(nn.Module):
         """
         # get tensors from input dictionary
         atomic_numbers, batch, edge_index, edge_weight, edge_vec = inputs.z, inputs.batch, inputs.edge_index, inputs.edge_weight, inputs.edge_vec
+        if hasattr(inputs, 'cg_index'):
+            cg_index = inputs.cg_index
+        else:
+            cg_index = None
 
         q = self.embedding(atomic_numbers)[:]
         if self.coarse_grain:
@@ -538,7 +537,7 @@ class GotenNet(nn.Module):
             q = self.cg_linear(padded.reshape(K,-1))
         
         edge_attr = self.radial_basis(edge_weight)
-        q = self.neighbor_embedding(atomic_numbers, q, edge_index, edge_weight, edge_attr, inputs.cg_index)
+        q = self.neighbor_embedding(atomic_numbers, q, edge_index, edge_weight, edge_attr, cg_index)
         edge_attr = self.edge_embedding(edge_index, edge_attr, q)
         mask = edge_index[0] != edge_index[1]
         dist = torch.norm(edge_vec[mask], dim=1).unsqueeze(1)

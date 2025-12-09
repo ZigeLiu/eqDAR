@@ -14,7 +14,7 @@ from tqdm import tqdm
 import numpy as np
 from tseqdar.utils.utils import train_step, test_step
 from tseqdar.dataset import LaggedDataset
-from tseadar.loss import VAMPloss, DisLoss
+from tseqdar.loss import VAMPloss, DisLoss
 from torch_geometric.loader import DataLoader
 import os, pickle, glob, pprint
 from datetime import datetime
@@ -37,12 +37,12 @@ parser.add_argument("--output_dir", type=str, default="./output", help="Output d
 parser.add_argument("--batch_size", type=int, default=1000, help="Batch size for training and transformation")
 parser.add_argument("--split_ratio", type=float, default=0.9, help="Train/test split ratio")
 parser.add_argument("--lr", type=float, default=1e-3, help="Learning rate")
-parser.add_argument("--epochs", type=int, default=100, help="Number of training epochs")
-parser.add_argument("--pretrain", type=int, default=50, help="Number of pre-training epochs/VAMP only")
-parser.add_argument("--seed", type=int, default=42, help="Random seed")
+parser.add_argument("--epochs", type=int, default=40, help="Number of training epochs")
+parser.add_argument("--pretrain", type=int, default=20, help="Number of pre-training epochs/VAMP only")
+parser.add_argument("--seed", type=int, default=0, help="Random seed")
 
 args = parser.parse_args()
-out_path = os.path.join(args.output_dir, datetime.now().strftime("%m_%d_%H_%M"), args.run_name)
+out_path = os.path.join(args.output_dir, datetime.now().strftime("%m_%d_%H_%M")+"_"+args.run_name)
 os.makedirs(out_path, exist_ok=True)
 with open(os.path.join(out_path, 'train_args.txt'), 'w') as f:
     f.write(pprint.pformat(vars(args)))
