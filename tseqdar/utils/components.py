@@ -19,10 +19,6 @@ from torch_scatter import scatter
 
 zeros_initializer = partial(constant_, val=0.0)
 
-from src.utils import RankedLogger
-
-log = RankedLogger(__name__, rank_zero_only=True)
-
 
 def centralize(
         batch,

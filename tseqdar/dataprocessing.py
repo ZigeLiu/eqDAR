@@ -12,7 +12,7 @@ else:
 import argparse
 parser = argparse.ArgumentParser()
 parser.add_argument("--pdb_file", type=str, default="./fixed.pdb", help="Path to the PDB file")
-parser.add_argument("--cutoff", type=float, default=1.2, help="Cutoff distance in nm")
+parser.add_argument("--cutoff", type=float, default=0.5, help="Cutoff distance in nm")
 parser.add_argument("--cg_degree", type=int, default=1, help="Coarse-graining degree")
 parser.add_argument("--input_dir", type=str, default="./traj_dt1ns", help="Input directory containing trajectory files")
 parser.add_argument("--output_dir", type=str, default="./graph", help="Output directory for processed data")
