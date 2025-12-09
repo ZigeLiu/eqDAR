@@ -1,4 +1,3 @@
-from platform import node
 import torch
 if torch.cuda.is_available:
     device = torch.device('cuda')
