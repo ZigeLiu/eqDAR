@@ -117,11 +117,6 @@ with open(os.path.join(out_path, 'loss_train.pickle'),'wb') as f:
 with open(os.path.join(out_path, 'loss_test.pickle'),'wb') as f:
     pickle.dump(loss_test,f)
 
-proj_data = []
-for data in dataset:
-    proj_data.extend(data)
-proj_loader = DataLoader(proj_data,batch_size=args.batch_size,shuffle=False)
-
 rep = []
 labels = []
 lobe.eval()
@@ -135,15 +130,15 @@ with torch.inference_mode():
             embed,represent = lobe(batch)
             traj_fuzzy.append(embed.detach().cpu())
             traj_rep.append(represent.detach().cpu())
-        labels.append(torch.argmax(torch.cat(traj_fuzzy,dim=0), dim=-1))
-        rep.append(torch.cat(traj_rep,dim=0))
+        labels.append(torch.argmax(torch.cat(traj_fuzzy,dim=0), dim=-1).numpy())
+        rep.append(torch.cat(traj_rep,dim=0).numpy())
 with open(os.path.join(out_path, 'labels.pickle'),'wb') as f:
-    pickle.dump(labels.detach().cpu().numpy(),f)
+    pickle.dump(labels,f)
 with open(os.path.join(out_path, 'hypersphere.pickle'),'wb') as f:
-    pickle.dump(rep.detach().cpu().numpy(),f)
+    pickle.dump(rep,f)
     
-rep = torch.cat(rep,dim=0).to(device)
-labels = torch.cat(labels,dim=0).to(device)
+rep = torch.cat([torch.tensor(r) for r in rep],dim=0).to(device)
+labels = torch.cat([torch.tensor(l) for l in labels],dim=0).to(device)
 dispersion.eval()
 ld = dispersion(rep,labels)
 with open(os.path.join(out_path, 'prototype.pickle'),'wb') as f:
