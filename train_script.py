@@ -79,7 +79,7 @@ lobe.to(device)
 split_train = int(len(pairs)*args.split_ratio)
 train_data, test_data = torch.utils.data.random_split(pairs,[split_train,len(pairs)-split_train])
 train_loader = DataLoader(train_data,batch_size=args.batch_size,shuffle=True)
-test_loader = DataLoader(test_data,batch_size=len(test_data),shuffle=False)
+test_loader = DataLoader(test_data,batch_size=args.batch_size,shuffle=False)
 optimizer = torch.optim.AdamW(lobe.parameters(),lr = args.lr)
 vamploss = VAMPloss()
 
