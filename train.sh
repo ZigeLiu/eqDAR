@@ -1,0 +1,18 @@
+python train_script.py \
+    --run_name test \
+    --model gotennet \
+    --lmax 2 \
+    --out 4 \
+    --interact 3 \
+    --head 4 \
+    --node 16 \
+    --data_dir ./data \
+    --lag 2 \
+    --rbf_cutoff 0.5 \
+    --output_dir ./output \
+    --batch_size 500 \
+    --split_ratio 0.9 \
+    --lr 1e-4 \
+    --epochs 20 \
+    --pretrain 10 \
+    --seed 0
