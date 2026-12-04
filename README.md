@@ -1,6 +1,6 @@
-## eqDAR implementation: graph construction and model training
+# eqDAR implementation: Geometric Deep Learning of Molecular Mechanisms and Transition States of Protein Conformational Changes
 
-### Graph construction
+## Graph construction
 Start by inspecting your PDB file and generating a YAML configuration file:
 ```bash
 python eqDAR/inspect_pdb.py --pdb_file your_pdb.pdb
@@ -11,11 +11,11 @@ python eqDAR/process_yaml.py --pdb_file your_pdb.pdb --config your_pdb_info.yaml
 ```
 The generated graphs are saved as lists in pickle files.
 
-### Model training
+## Model training
 Adjust the parameters in `train.sh` to suit your needs, then run the following command to train the eqDAR model:
 ```bash
 bash train.sh
 ```
 
-### Checking results and attention analysis
-The Jupyter notebook provides examples of how to inspect the hyperspheres, calculate out-of-distribution (OOD) scores, and extract attention scores for analysis after training.
+## Checking results and attention analysis
+The Jupyter notebook provides examples of how to inspect the hyperspheres, calculate out-of-distribution (OOD) scores, and extract attention scores for analysis after training. Corresponding model checkpoints are available at [zenodo](10.5281/zenodo.24606620).

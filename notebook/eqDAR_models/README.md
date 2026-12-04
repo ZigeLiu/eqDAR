@@ -1,0 +1,1 @@
+Download the corresponsing checkpoints from [Zenodo](10.5281/zenodo.24606620) to use these scripts.
