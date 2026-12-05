@@ -6,7 +6,7 @@ from torch import nn
 
 from torch.nn.init import xavier_uniform_, zeros_
 
-from tseqdar.utils.components import Dense
+from eqDAR.utils.components import Dense
 
 class SNNDense(nn.Linear):
     """Fully connected linear layer with activation function."""

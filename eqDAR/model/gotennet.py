@@ -10,11 +10,11 @@ from torch_geometric.typing import OptTensor
 from torch_geometric.utils import scatter, softmax
 from torch_geometric.nn.pool import global_mean_pool
 
-from tseqdar.utils.components import Dense, str2basis, get_weight_init_by_string, str2act, MLP, CosineCutoff, \
+from eqDAR.utils.components import Dense, str2basis, get_weight_init_by_string, str2act, MLP, CosineCutoff, \
     TensorLayerNorm
-from tseqdar.utils.components import parse_update_info, TensorInit, NodeInit, EdgeInit
-from tseqdar.utils.components import shifted_softplus
-from tseqdar.utils.outputs import GatedEquivariantBlock
+from eqDAR.utils.components import parse_update_info, TensorInit, NodeInit, EdgeInit
+from eqDAR.utils.components import shifted_softplus
+from eqDAR.utils.outputs import GatedEquivariantBlock
 
 
 # num_nodes and hidden_dims are placeholder values, will be overwritten by actual data

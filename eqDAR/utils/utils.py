@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from tseqdar.loss import global_vamp
+from eqDAR.loss import global_vamp
 
 def train_step(model: torch.nn.Module,
                data_loader: torch.utils.data.DataLoader,

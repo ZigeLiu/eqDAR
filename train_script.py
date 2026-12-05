@@ -1,20 +1,20 @@
 import torch
-if torch.cuda.is_available:
+if torch.cuda.is_available():
     device = torch.device('cuda')
 else:
     device = torch.device('cpu')
 
-from tseqdar.model.gotennet import GotenNet, out_state_rep
-from tseqdar.model.egnn import EGNN
-from tseqdar.model.E3NN import E3NN
-from tseqdar.model.gat import GAT
-from tseqdar.model.Schnet import SchNet
+from eqDAR.model.gotennet import GotenNet, out_state_rep
+from eqDAR.model.egnn import EGNN
+from eqDAR.model.E3NN import E3NN
+from eqDAR.model.gat import GAT
+from eqDAR.model.Schnet import SchNet
 
 from tqdm import tqdm
 import numpy as np
-from tseqdar.utils.utils import train_step, test_step
-from tseqdar.dataset import LaggedDataset
-from tseqdar.loss import VAMPloss, DisLoss
+from eqDAR.utils.utils import train_step, test_step
+from eqDAR.dataset import LaggedDataset
+from eqDAR.loss import VAMPloss, DisLoss
 from torch_geometric.loader import DataLoader
 import os, pickle, glob, pprint
 from datetime import datetime
